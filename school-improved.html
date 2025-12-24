@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THPT Bắc Kiến Xương - 58 Năm Hành Trình Tri Thức</title>
+
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Inter:wght@300;400;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-dark: #002d5a;
+            --accent-gold: #c5a059;
+            --soft-cream: #f9f7f2;
+            --text-main: #1a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--soft-cream);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        .font-serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Custom Cursor */
+        #cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-gold);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+        }
+
+        #cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--accent-gold);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translate(-50%, -50%);
+        }
+
+        a:hover~#cursor-outline,
+        button:hover~#cursor-outline {
+            width: 60px;
+            height: 60px;
+            border-width: 2px;
+        }
+
+        /* Hero */
+        .hero-container {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background: var(--primary-dark);
+        }
+
+        .hero-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.35;
+            transform: scale(1.1);
+        }
+
+        .hero-content {
+            z-index: 10;
+            text-align: center;
+            color: white;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .hero-badge {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .hero-title {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        .hero-subtitle {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        /* Scroll Progress Bar */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-gold), var(--primary-dark));
+            transform-origin: left;
+            z-index: 9998;
+            width: 0%;
+        }
+
+        /* Navigation */
+        nav {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        nav.scrolled {
+            background: rgba(249, 247, 242, 0.98);
+            padding: 1.5rem 2.5rem !important;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-link {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: var(--accent-gold);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        /* Intro Section */
+        .intro-section {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .intro-quote {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .intro-quote::before {
+            content: '"';
+            position: absolute;
+            left: 0;
+            top: -0.5rem;
+            font-size: 4rem;
+            color: var(--accent-gold);
+            opacity: 0.3;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Horizontal Scroll Section */
+        #history-section {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .horizontal-wrapper {
+            display: flex;
+            flex-wrap: nowrap;
+            width: 400vw;
+            height: 100vh;
+            will-change: transform;
+        }
+
+        .panel {
+            width: 100vw;
+            height: 100vh;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5%;
+            position: relative;
+            box-sizing: border-box;
+            gap: 2rem;
+        }
+
+        .panel-content {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            max-width: 1400px;
+            width: 100%;
+            z-index: 2;
+        }
+
+        .history-card {
+            background: white;
+            padding: 3rem;
+            border-left: 4px solid var(--accent-gold);
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.08);
+            max-width: 850px;
+            flex: 1;
+            position: relative;
+            opacity: 0;
+            transform: translateY(60px) scale(0.95);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .history-card.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Image Card Styles */
+        .image-card {
+            background: white;
+            padding: 1rem;
+            border-left: 4px solid var(--accent-gold);
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.08);
+            max-width: 400px;
+            opacity: 0;
+            transform: translateY(60px) scale(0.95);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .image-card.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .image-card img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .image-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .image-card-caption {
+            padding: 1rem 0.5rem 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+            font-style: italic;
+            text-align: center;
+        }
+
+        .year-tag {
+            font-size: clamp(5rem, 15vw, 10rem);
+            color: var(--accent-gold);
+            opacity: 0.08;
+            position: absolute;
+            top: -1rem;
+            left: -1rem;
+            font-weight: 900;
+            line-height: 1;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .history-card:hover .year-tag {
+            opacity: 0.15;
+        }
+
+        .bg-text-decor {
+            position: absolute;
+            font-size: 25vh;
+            font-weight: 900;
+            color: rgba(0, 0, 0, 0.02);
+            white-space: nowrap;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            pointer-events: none;
+            text-transform: uppercase;
+            transition: transform 0.6s ease;
+        }
+
+        .panel:hover .bg-text-decor {
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+
+        /* Timeline indicator */
+        .timeline-progress {
+            position: fixed;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex;
+            gap: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .timeline-progress.active {
+            opacity: 1;
+        }
+
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-gold);
+            background: transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .timeline-dot.active {
+            background: var(--accent-gold);
+            transform: scale(1.3);
+        }
+
+        /* Gallery */
+        .gallery-item {
+            opacity: 0;
+            transform: translateY(40px) scale(0.9);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gallery-item.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .gallery-item img {
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1) rotate(2deg);
+        }
+
+        /* Section Titles */
+        .section-title {
+            position: relative;
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -1rem;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            width: 60%;
+            height: 2px;
+            background: var(--accent-gold);
+            transition: transform 0.6s ease;
+        }
+
+        .section-title.visible::after {
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        /* Parallax Effects */
+        .parallax-slow {
+            will-change: transform;
+        }
+
+        .parallax-medium {
+            will-change: transform;
+        }
+
+        /* Typography */
+        .history-card h3 {
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.2s;
+        }
+
+        .history-card.active h3 {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .history-card p {
+            line-height: 1.8;
+            margin-bottom: 1rem;
+            color: #4a4a4a;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.4s;
+        }
+
+        .history-card.active p {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Stagger delays */
+        .stagger-1 {
+            transition-delay: 0.1s;
+        }
+
+        .stagger-2 {
+            transition-delay: 0.2s;
+        }
+
+        .stagger-3 {
+            transition-delay: 0.3s;
+        }
+
+        .stagger-4 {
+            transition-delay: 0.4s;
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            overflow: hidden;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                left: -100%;
+            }
+
+            100% {
+                left: 100%;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .horizontal-wrapper {
+                width: 400vw;
+            }
+
+            .panel-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .history-card {
+                padding: 2rem;
+                max-width: 100%;
+            }
+
+            .image-card {
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .timeline-progress {
+                bottom: 2rem;
+                gap: 0.5rem;
+            }
+
+            .timeline-dot {
+                width: 8px;
+                height: 8px;
+            }
+        }
+
+        /* Smooth scroll snap for better UX */
+        .snap-section {
+            scroll-snap-align: start;
+        }
+
+        /* Loading Animation */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--primary-dark);
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loading-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            color: var(--accent-gold);
+            opacity: 0;
+            animation: fadeInOut 2s ease-in-out infinite;
+        }
+
+        @keyframes fadeInOut {
+
+            0%,
+            100% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-text">Đang tải...</div>
+    </div>
+
+    <!-- Scroll Progress Bar -->
+    <div class="scroll-progress" id="scroll-progress"></div>
+
+    <div id="cursor-dot"></div>
+    <div id="cursor-outline"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-[100] p-8 md:p-10 flex justify-between items-center" id="main-nav"
+        style="color: white;">
+        <div class="text-xl font-bold tracking-widest uppercase font-serif">THPT Bắc Kiến Xương</div>
+        <div class="hidden md:flex space-x-10 text-[10px] tracking-[0.3em] font-semibold uppercase">
+            <a href="#hero" class="nav-link transition hover:text-[#c5a059]">Khởi đầu</a>
+            <a href="#intro" class="nav-link transition hover:text-[#c5a059]">Giới thiệu</a>
+            <a href="#history-section" class="nav-link transition hover:text-[#c5a059]">Hành trình</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section id="hero" class="hero-container snap-section">
+        <img src="IMG_4982.JPG" class="hero-image parallax-slow" alt="Background">
+        <div class="hero-content px-6">
+            <p class="hero-badge font-serif text-xl md:text-2xl mb-4" style="color: var(--accent-gold)">Khám phá
+                về trường THPT</p>
+            <h1 class="hero-title text-5xl md:text-8xl font-serif font-bold mb-8 tracking-tighter leading-tight">Bắc
+                Kiến Xương</h1>
+            <div class="w-16 h-px bg-white/40 mx-auto mb-8"></div>
+            <p class="hero-subtitle text-[10px] md:text-xs uppercase tracking-[0.5em] opacity-70">Thành lập 8/1966</p>
+        </div>
+    </section>
+
+    <!-- Intro -->
+    <section id="intro" class="py-24 md:py-40 px-6 md:px-10 bg-[#f4f1ea] relative snap-section">
+        <div class="max-w-4xl mx-auto text-center intro-section">
+            <h2 class="font-serif text-3xl md:text-5xl font-bold mb-12 italic reveal">Dấu Ấn Lịch Sử</h2>
+            <div class="intro-quote reveal stagger-1">
+                <p class="text-lg md:text-xl leading-relaxed text-gray-700 font-serif italic mb-10">
+                    Nơi những hạt mầm tri thức đầu tiên được gieo xuống giữa khói lửa chiến tranh.
+                </p>
+            </div>
+            <div class="h-px w-20 bg-accent-gold mx-auto mb-10 reveal stagger-2" style="background: var(--accent-gold)">
+            </div>
+            <p class="text-base md:text-lg leading-relaxed text-gray-600 text-justify reveal stagger-3">
+                Tháng 8 năm 1967, trong bối cảnh cuộc kháng chiến chống Mỹ cứu nước đang ở giai đoạn cam go nhất,
+                <b>Trường phổ thông cấp 3 Bắc Kiến Xương</b> đã chính thức được thành lập tại xã Nam Cao. Đây không chỉ
+                là một ngôi trường, mà là biểu tượng của tinh thần hiếu học bất diệt của người dân Thái Bình.
+            </p>
+        </div>
+    </section>
+
+    <!-- History Horizontal Section -->
+    <div id="history-section" class="snap-section">
+        <div class="horizontal-wrapper">
+
+            <!-- 1967 -->
+            <section class="panel bg-white" data-panel="0">
+                <div class="bg-text-decor parallax-medium">1967 - 1975</div>
+                <div class="panel-content">
+                    <div class="history-card">
+                        <span class="year-tag font-serif">1967</span>
+                        <h3 class="text-2xl md:text-4xl font-bold text-[#002d5a] font-serif italic">Quá trình hình thành
+                            và
+                            xây dựng trường</h3>
+                        <p>
+                            Trường THPT Bắc Kiến Xương được thành lập vào tháng 8/1966 giữa thời kỳ kháng chiến chống
+                            Mỹ,
+                            khởi đầu từ những lớp học sơ tán đơn sơ tại xã Nam Cao dưới sự dẫn dắt của thầy hiệu trưởng
+                            Bùi
+                            Tấn. Sau khi chuyển về địa điểm hiện tại ở xã Vũ Quý, nhà trường đã từng bước vượt qua gian
+                            khó,
+                            không ngừng hiện đại hóa cơ sở vật chất và khẳng định vị thế là một trong những trung tâm
+                            giáo
+                            dục hàng đầu của tỉnh Thái Bình suốt gần 60 năm qua.
+                        </p>
+                    </div>
+                    <div class="image-card">
+                        <img src="IMG_4984.JPG" alt="Trường xưa">
+                        <div class="image-card-caption">Hình ảnh trường học</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1975 -->
+            <section class="panel bg-[#fdfbf7]" data-panel="1">
+                <div class="bg-text-decor parallax-medium">REBUILD</div>
+                <div class="panel-content">
+                    <div class="image-card">
+                        <img src="IMG_4985.JPG" alt="Cơ sở vật chất">
+                        <div class="image-card-caption">Khu nhà học hiện đại</div>
+                    </div>
+                    <div class="history-card">
+                        <span class="year-tag font-serif">1975</span>
+                        <h3 class="text-2xl md:text-4xl font-bold text-[#002d5a] font-serif italic">Cơ sở vật chất của
+                            trường</h3>
+                        <p>
+                            Trường THPT Bắc Kiến Xương sở hữu một hệ thống cơ sở vật chất hiện đại và đồng bộ, đáp ứng
+                            toàn
+                            diện nhu cầu học tập cũng như rèn luyện của học sinh. Quy mô nhà trường ấn tượng với tổng
+                            cộng
+                            60 phòng học khang trang, cùng hệ thống các phòng tiên tiến được trang bị công nghệ giảng
+                            dạy
+                            hiện đại. Đặc biệt, không gian phát triển thể chất của trường được đầu tư rất bài bản với
+                            khu
+                            vực ngoài trời dành cho sân bóng rổ và sân bóng chuyền chuyên nghiệp. Điểm nhấn nổi bật
+                            chính là
+                            khu nhà đa năng rộng lớn – nơi phục vụ các hoạt động thể thao trong nhà với 3 sân cầu lông
+                            và 1
+                            sân pickleball. Sự kết hợp hoàn hảo giữa các phòng học chất lượng và khu phức hợp thể thao
+                            đa
+                            dạng đã tạo nên một môi trường giáo dục lý tưởng, giúp học sinh phát triển toàn diện cả về
+                            trí
+                            tuệ lẫn thể lực.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2007 -->
+            <section class="panel bg-[#f4f1ea]" data-panel="2">
+                <div class="bg-text-decor parallax-medium">HONOR</div>
+                <div class="panel-content">
+                    <div class="history-card">
+                        <span class="year-tag font-serif">2007</span>
+                        <h3 class="text-2xl md:text-4xl font-bold text-[#002d5a] font-serif italic">Đội ngũ giáo viên
+                            tận
+                            tụy</h3>
+                        <p>
+                            Song hành cùng sự phát triển về cơ sở vật chất, đội ngũ giáo viên chính là niềm tự hào và là
+                            nhân tố cốt lõi làm nên bề dày thành tích của trường THPT Bắc Kiến Xương. Tập thể sư phạm
+                            nhà
+                            trường là một khối đoàn kết với 100% cán bộ, giáo viên đạt chuẩn và trên chuẩn. Không chỉ
+                            vững
+                            vàng về chuyên môn, các thầy cô còn luôn đi đầu trong việc đổi mới phương pháp giảng dạy và
+                            ứng
+                            dụng công nghệ hiện đại vào từng tiết học. Bằng lòng nhiệt huyết, sự tận tâm và tình yêu
+                            thương
+                            học trò, đội ngũ 'những người chèo đò' nơi đây đã truyền lửa đam mê tri thức, dìu dắt bao
+                            thế hệ
+                            học sinh trưởng thành, góp phần giữ vững vị thế của trường là một trong những điểm sáng về
+                            chất
+                            lượng giáo dục của tỉnh Thái Bình.
+                        </p>
+                    </div>
+                    <div class="image-card">
+                        <img src="4826ba77-e5b4-4316-9d1d-0cc22e5d155d.jpeg" alt="Giáo viên">
+                        <div class="image-card-caption">Đội ngũ giáo viên tận tâm</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2025 -->
+            <section class="panel bg-white" data-panel="3">
+                <div class="bg-text-decor parallax-medium">FUTURE</div>
+                <div class="panel-content">
+                    <div class="history-card">
+                        <span class="year-tag font-serif">2025</span>
+                        <h3 class="text-2xl md:text-4xl font-bold text-[#002d5a] font-serif italic">Kế Thừa & Vững Bước
+                            Tương Lai</h3>
+                        <p>
+                            Bước vào kỷ nguyên số, trường THPT Bắc Kiến Xương đẩy mạnh ứng dụng công nghệ thông tin
+                            trong
+                            quản lý và giảng dạy. Các thế hệ học sinh hôm nay không chỉ giỏi văn hóa mà còn năng động,
+                            tự
+                            tin hội nhập.
+                        </p>
+                        <p class="font-bold text-[#002d5a] text-xl mt-6">
+                            "Giữ vững truyền thống - Chinh phục tầm cao mới"
+                        </p>
+                    </div>
+                    <div class="image-card">
+                        <img src="98ad477f-1db6-4838-9818-e42e7d6a36d1.jpeg" alt="Tương lai">
+                        <div class="image-card-caption">Hướng tới tương lai phát triển</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Timeline Progress Indicator -->
+            <div class="timeline-progress" id="timeline-progress">
+                <div class="timeline-dot" data-panel="0"></div>
+                <div class="timeline-dot" data-panel="1"></div>
+                <div class="timeline-dot" data-panel="2"></div>
+                <div class="timeline-dot" data-panel="3"></div>
+            </div>
+        </div>
+
+        <!-- Gallery -->
+        <!-- <section id="gallery" class="py-32 px-6 bg-white snap-section">
+        <div class="text-center mb-20">
+            <h2 class="section-title text-3xl md:text-5xl font-serif font-bold inline-block">Góc Kỷ Niệm</h2>
+        </div>
+        <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="gallery-item aspect-[4/5] overflow-hidden rounded-sm">
+                <img src="https://images.unsplash.com/photo-1541339907198-e08756defe93?q=80&w=600"
+                    class="w-full h-full object-cover">
+            </div>
+            <div class="gallery-item aspect-[4/5] overflow-hidden rounded-sm md:mt-12">
+                <img src="https://images.unsplash.com/photo-1523050853063-bd80e27433fb?q=80&w=600"
+                    class="w-full h-full object-cover">
+            </div>
+            <div class="gallery-item aspect-[4/5] overflow-hidden rounded-sm">
+                <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=600"
+                    class="w-full h-full object-cover">
+            </div>
+            <div class="gallery-item aspect-[4/5] overflow-hidden rounded-sm md:mt-12">
+                <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?q=80&w=600"
+                    class="w-full h-full object-cover">
+            </div>
+        </div>
+    </section> -->
+
+        <!-- Footer -->
+        <footer class="bg-[#002d5a] text-white py-16 px-10 reveal">
+            <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10">
+                <div class="text-center md:text-left">
+                    <h3 class="text-2xl font-serif italic mb-2">THPT Bắc Kiến Xương</h3>
+                    <p class="text-gray-400 text-sm italic">Xã Nam Cao, Huyện Kiến Xương, Thái Bình</p>
+                </div>
+                <div class="flex space-x-8 text-xl">
+                    <a href="#" class="hover:text-[#c5a059] transition"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="hover:text-[#c5a059] transition"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+            <div
+                class="mt-16 pt-8 border-t border-white/5 text-center text-[9px] tracking-[0.4em] text-gray-500 uppercase">
+                &copy; 2025 Tạ Trung Dũng
+            </div>
+        </footer>
+
+        <script>
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Loading Animation
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    document.getElementById('loading').classList.add('hidden');
+                    initializeAnimations();
+                }, 1000);
+            });
+
+            function initializeAnimations() {
+                // Hero Entrance Animation
+                const heroTl = gsap.timeline();
+                heroTl
+                    .to('.hero-image', { scale: 1, duration: 1.5, ease: 'power2.out' })
+                    .to('.hero-content', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, '-=1')
+                    .to('.hero-badge', { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.6')
+                    .to('.hero-title', { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.5')
+                    .to('.hero-subtitle', { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.4');
+
+                // Custom Cursor
+                let cursorX = 0, cursorY = 0;
+                let outlineX = 0, outlineY = 0;
+
+                document.addEventListener("mousemove", (e) => {
+                    cursorX = e.clientX;
+                    cursorY = e.clientY;
+                });
+
+                function animateCursor() {
+                    outlineX += (cursorX - outlineX) * 0.2;
+                    outlineY += (cursorY - outlineY) * 0.2;
+
+                    gsap.set("#cursor-dot", { x: cursorX, y: cursorY });
+                    gsap.set("#cursor-outline", { x: outlineX, y: outlineY });
+
+                    requestAnimationFrame(animateCursor);
+                }
+                animateCursor();
+
+                // Scroll Progress Bar
+                ScrollTrigger.create({
+                    onUpdate: (self) => {
+                        const progress = self.progress * 100;
+                        document.getElementById('scroll-progress').style.width = progress + '%';
+                    }
+                });
+
+                // Nav Style Change
+                ScrollTrigger.create({
+                    start: "top -80",
+                    onUpdate: (self) => {
+                        const nav = document.getElementById("main-nav");
+                        if (self.direction === 1) {
+                            nav.classList.add("scrolled");
+                            nav.style.color = 'var(--text-main)';
+                        } else if (self.scroll() < 80) {
+                            nav.classList.remove("scrolled");
+                            nav.style.color = 'white';
+                        }
+                    }
+                });
+
+                // Parallax Hero Image
+                gsap.to('.parallax-slow', {
+                    y: 200,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: '#hero',
+                        start: 'top top',
+                        end: 'bottom top',
+                        scrub: true
+                    }
+                });
+
+                // Reveal Animations for Intro Section
+                const reveals = document.querySelectorAll('.reveal');
+                reveals.forEach(el => {
+                    ScrollTrigger.create({
+                        trigger: el,
+                        start: 'top 85%',
+                        onEnter: () => el.classList.add('visible'),
+                        once: true
+                    });
+                });
+
+                // Horizontal Scroll Setup
+                const wrapper = document.querySelector(".horizontal-wrapper");
+                const panels = gsap.utils.toArray(".panel");
+                const historyCards = gsap.utils.toArray(".history-card");
+                const imageCards = gsap.utils.toArray(".image-card");
+
+                const horizontalScroll = gsap.to(panels, {
+                    xPercent: -100 * (panels.length - 1),
+                    ease: "none",
+                    scrollTrigger: {
+                        trigger: "#history-section",
+                        pin: true,
+                        scrub: 1,
+                        snap: {
+                            snapTo: 1 / (panels.length - 1),
+                            duration: 0.5,
+                            ease: "power2.inOut"
+                        },
+                        end: () => "+=" + wrapper.offsetWidth,
+                        onUpdate: (self) => {
+                            updateTimelineProgress(self.progress);
+                            updateActiveCard(self.progress);
+                        }
+                    }
+                });
+
+                // Show timeline progress when in history section
+                ScrollTrigger.create({
+                    trigger: "#history-section",
+                    start: "top center",
+                    end: "bottom center",
+                    onEnter: () => document.getElementById('timeline-progress').classList.add('active'),
+                    onLeave: () => document.getElementById('timeline-progress').classList.remove('active'),
+                    onEnterBack: () => document.getElementById('timeline-progress').classList.add('active'),
+                    onLeaveBack: () => document.getElementById('timeline-progress').classList.remove('active')
+                });
+
+                // Update timeline progress dots
+                function updateTimelineProgress(progress) {
+                    const dots = document.querySelectorAll('.timeline-dot');
+                    const currentPanel = Math.floor(progress * panels.length);
+                    dots.forEach((dot, index) => {
+                        if (index <= currentPanel) {
+                            dot.classList.add('active');
+                        } else {
+                            dot.classList.remove('active');
+                        }
+                    });
+                }
+
+                // Update active history card and image cards
+                function updateActiveCard(progress) {
+                    const currentPanel = Math.round(progress * (panels.length - 1));
+                    historyCards.forEach((card, index) => {
+                        if (index === currentPanel) {
+                            card.classList.add('active');
+                        } else {
+                            card.classList.remove('active');
+                        }
+                    });
+                    imageCards.forEach((card, index) => {
+                        if (index === currentPanel) {
+                            card.classList.add('active');
+                        } else {
+                            card.classList.remove('active');
+                        }
+                    });
+                }
+
+                // Parallax effect for bg text in panels
+                panels.forEach((panel, i) => {
+                    const bgText = panel.querySelector('.bg-text-decor');
+                    if (bgText) {
+                        gsap.to(bgText, {
+                            x: () => i % 2 === 0 ? -100 : 100,
+                            scrollTrigger: {
+                                trigger: panel,
+                                containerAnimation: horizontalScroll,
+                                start: "left right",
+                                end: "right left",
+                                scrub: true
+                            }
+                        });
+                    }
+                });
+
+                // Click on timeline dots to navigate
+                const timelineDots = document.querySelectorAll('.timeline-dot');
+                timelineDots.forEach((dot, index) => {
+                    dot.addEventListener('click', () => {
+                        const targetProgress = index / (panels.length - 1);
+                        const scrollTrigger = ScrollTrigger.getById(horizontalScroll.scrollTrigger.id);
+                        if (scrollTrigger) {
+                            const targetScroll = scrollTrigger.start + (scrollTrigger.end - scrollTrigger.start) * targetProgress;
+                            gsap.to(window, {
+                                scrollTo: targetScroll,
+                                duration: 1,
+                                ease: "power2.inOut"
+                            });
+                        }
+                    });
+                });
+
+                // Gallery Items Animation
+                const galleryItems = document.querySelectorAll('.gallery-item');
+                galleryItems.forEach((item, index) => {
+                    ScrollTrigger.create({
+                        trigger: item,
+                        start: 'top 90%',
+                        onEnter: () => {
+                            setTimeout(() => {
+                                item.classList.add('visible');
+                            }, index * 100);
+                        },
+                        once: true
+                    });
+                });
+
+                // Section Title Animation
+                const sectionTitle = document.querySelector('.section-title');
+                if (sectionTitle) {
+                    ScrollTrigger.create({
+                        trigger: sectionTitle,
+                        start: 'top 85%',
+                        onEnter: () => {
+                            sectionTitle.style.opacity = '1';
+                            sectionTitle.style.transform = 'translateY(0)';
+                            sectionTitle.classList.add('visible');
+                        },
+                        once: true
+                    });
+                }
+
+                // Smooth scroll for nav links
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const targetId = link.getAttribute('href');
+                        const target = document.querySelector(targetId);
+                        if (target) {
+                            gsap.to(window, {
+                                scrollTo: target,
+                                duration: 1.5,
+                                ease: "power3.inOut"
+                            });
+                        }
+                    });
+                });
+
+                // Add scroll to plugin
+                gsap.registerPlugin(ScrollToPlugin);
+            }
+        </script>
+</body>
+
+</html>
